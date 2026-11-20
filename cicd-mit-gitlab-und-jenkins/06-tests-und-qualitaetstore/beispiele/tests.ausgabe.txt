@@ -1,0 +1,36 @@
+
+## 1. Stufe Syntax: Python übersetzen, Shell-Skript prüfen
+Python-Syntax: ok
+bash -n: ok
+
+## 2. Stufe Test: unittest (ausführlich)
+test_fehler (test_rechnen.T.test_fehler) ... ok
+test_hundert (test_rechnen.T.test_hundert) ... ok
+test_null (test_rechnen.T.test_null) ... ok
+test_zehn_prozent (test_rechnen.T.test_zehn_prozent) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in <Zeit>s
+
+OK
+
+## 3. Ein Test schlägt fehl (absichtlicher Fehler in der Rechnung)
+FAIL: test_hundert (test_rechnen.T.test_hundert)
+AssertionError: 20.0 != 0.0
+FAIL: test_zehn_prozent (test_rechnen.T.test_zehn_prozent)
+AssertionError: 55.0 != 45.0
+Ran 4 tests in <Zeit>s
+FAILED (failures=2)
+Rückgabecode: 1
+
+## 4. Qualitätstor: Pipeline bricht ab, wenn Tests fehlschlagen
+Tor Test: GESCHLOSSEN -> kein Paket
+Kein Paket vorhanden
+
+## 5. Fehler beheben, Pipeline läuft durch
+Tor Test: offen -> bauen
+Paket gebaut
+paket.tgz
+
+## 6. Mindestanzahl Tests als Tor
+Anzahl Tests: 4 (Mindestanzahl 3: erfüllt)

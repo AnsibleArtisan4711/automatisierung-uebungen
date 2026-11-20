@@ -1,0 +1,30 @@
+// Beispiel (erfunden): deklarative Pipeline. In diesem Kurs NICHT mit Jenkins ausgeführt.
+pipeline {
+    agent any
+    environment {
+        UMGEBUNG = 'test'
+    }
+    stages {
+        stage('Lint') {
+            steps {
+                sh 'echo pruefe Dateien'
+            }
+        }
+        stage('Test') {
+            steps {
+                sh 'python3 -m unittest discover'
+            }
+        }
+        stage('Bauen') {
+            steps {
+                sh 'tar czf paket.tgz .'
+                archiveArtifacts artifacts: 'paket.tgz'
+            }
+        }
+    }
+    post {
+        failure {
+            echo 'Pipeline fehlgeschlagen'
+        }
+    }
+}

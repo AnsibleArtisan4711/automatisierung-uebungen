@@ -1,0 +1,31 @@
+
+## 1. Datei prüfen (Syntax und Zuordnung der Stufen)
+Prüfung: ok
+
+## 2. Lauf: Stufen laufen nacheinander, Jobs derselben Stufe nebeneinander (hier der Reihe nach)
+Prüfung: ok
+      | pruefe Dateien
+  [lint] lint-job OK
+      | fuehre Tests aus
+  [test] test-job OK
+      | baue Paket
+  [build] bauen    OK
+Ergebnis: lint-job=OK, test-job=OK, bauen=OK
+
+## 3. Fehler in der Datei: unbekannte Stufe und fehlendes script
+Prüfung: 2 Fehler
+  - a: Stufe 'pruefen' ist nicht in stages
+  - b: script fehlt
+Rückgabecode: 2
+
+## 4. Ein Job schlägt fehl: Folgestufe entfällt, Job mit when: always läuft trotzdem
+Prüfung: ok
+  [test] test-job FEHLER (Code 1)
+  [build] bauen    übersprungen (vorherige Stufe fehlgeschlagen)
+      | raeume auf
+  [aufraeumen] aufraeumen OK
+Ergebnis: test-job=FEHLER, bauen=übersprungen, aufraeumen=OK
+Rückgabecode: 1
+
+## 5. Hinweis
+Der Läufer ist ein Lernmodell. Das echte Verhalten von GitLab (Runner, Bilder, Regeln) wurde nicht ausgeführt und nicht gegen die Dokumentation geprüft.

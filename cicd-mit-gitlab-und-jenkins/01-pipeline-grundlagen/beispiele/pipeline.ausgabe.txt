@@ -1,0 +1,25 @@
+
+## 1. Stufen als Funktionen mit Rückgabecode
+[1] lint   OK      lint: 3 Dateien geprüft
+[2] test   OK      test: 5 Tests, 0 Fehler
+[3] build  OK      build: Paket beispiel-1.0.tar erzeugt
+[4] deploy OK      deploy: nach Test-Umgebung kopiert
+Pipeline erfolgreich
+
+## 2. Eine Stufe schlägt fehl: die Folgestufen entfallen
+[1] lint   OK      lint: 3 Dateien geprüft
+[2] test   FEHLER  test: 5 Tests, 1 Fehler (Code 1)
+Abbruch: Folgestufen werden nicht ausgeführt.
+Rückgabecode der Pipeline: 1
+
+## 3. Fehler zulassen (allow_failure) für eine unkritische Stufe
+lint: Warnung ignoriert (Code 3)
+test: OK
+build: OK
+deploy: OK
+Pipeline erfolgreich (mit Warnung)
+
+## 4. Protokoll je Stufe in eine Datei schreiben
+lint.txt
+test.txt
+test: 5 Tests, 0 Fehler

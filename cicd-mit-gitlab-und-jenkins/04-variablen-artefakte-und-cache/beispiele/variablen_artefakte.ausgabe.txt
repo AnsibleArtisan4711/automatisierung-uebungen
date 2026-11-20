@@ -1,0 +1,27 @@
+
+## 1. Erster Lauf: Variablen werden eingesetzt, Artefakt wandert von Job bauen zu Job pruefen, Cache fehlt
+Prüfung: ok
+  [build] bauen    Cache c8b6bcb1: fehlt
+      | baue Version 1.0 fuer test
+      | neu angelegt
+  [build] bauen    OK
+      | Job pruefen in Stufe test, Umgebung abnahme
+      | Version 1.0
+  [test] pruefen  OK
+Ergebnis: bauen=OK, pruefen=OK
+
+## 2. Zweiter Lauf mit unveränderter Sperrdatei: der Cache trifft, die Abhängigkeiten werden nicht neu angelegt
+  [build] bauen    Cache c8b6bcb1: Treffer
+      | aus Cache wiederhergestellt
+
+## 3. Cache-Inhalt nach dem ersten Lauf (je Schlüssel ein Ordner)
+Anzahl Cache-Einträge: 1
+
+## 4. Die Sperrdatei ändert sich: neuer Schlüssel, Cache fehlt, es entsteht ein zweiter Eintrag
+  [build] bauen    Cache 85a620be: fehlt
+      | neu angelegt
+Anzahl Cache-Einträge: 2
+
+## 5. Artefakt und Cache sind verschieden
+Artefakt: Ergebnis des Jobs, wird an spätere Jobs weitergegeben (Paket).
+Cache: Zwischenspeicher zur Beschleunigung (Abhängigkeiten); darf fehlen, ohne dass das Ergebnis falsch wird.

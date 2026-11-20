@@ -1,0 +1,35 @@
+
+## 1. Aufbau des Beispiel-Jenkinsfiles (Text, erfunden)
+2: pipeline {
+3: agent any
+4: environment {
+7: stages {
+8: stage('Lint') {
+9: steps {
+13: stage('Test') {
+14: steps {
+18: stage('Bauen') {
+19: steps {
+25: post {
+26: failure {
+
+## 2. Formale Prüfung mit dem Lernwerkzeug
+Stufen: Lint, Test, Bauen
+Ergebnis: ok
+Rückgabecode: 0
+
+## 3. Fehlerhafte Fassung: Klammer fehlt, steps fehlt, Klartext-Zugangswert
+Stufen: Test, Deploy
+Ergebnis: 3 Fehler
+  - Klammern unausgewogen: 5 öffnend, 4 schließend
+  - 2 Stufen, aber 1 steps-Blöcke
+  - möglicher Klartext-Zugangswert im Skript
+Rückgabecode: 1
+
+## 4. Gegenüberstellung (Text, aus Fachwissen)
+GitLab CI: .gitlab-ci.yml im Repository, Jobs mit script, Läufer (Runner) holen Aufträge
+Jenkins  : Jenkinsfile im Repository, Pipeline mit stages und steps, Agent führt aus
+Gemeinsam: Pipeline als Code, Versionierung im Repository, Stufen, Artefakte
+
+## 5. Nicht ausgeführt
+Jenkins war im Testcontainer nicht installiert; Syntax von Groovy und Plugins wurden nicht geprüft.

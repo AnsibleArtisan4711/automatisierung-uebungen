@@ -1,0 +1,27 @@
+
+## 1. Vier Läufe: 1 ok, 2 mit Testfehler, 3 ok, 4 ok
+lauf,ergebnis,fehlerhafte_stufe
+1,ok,-
+2,fehler,test
+3,ok,-
+4,ok,-
+
+## 2. Kennzahlen aus dem Verlauf
+Läufe: 4, erfolgreich: 3 (75 %)
+Erster Fehler in Lauf 2, behoben in Lauf 3 (Abstand: 1)
+Fehler je Stufe: {'test': 1}
+
+## 3. Fehleranalyse von Lauf 2: nur die fehlerhafte Stufe und die Folgestufen
+  [lint] lint     OK
+  [test] test     FEHLER (Code 1)
+  [build] paket    übersprungen (vorherige Stufe fehlgeschlagen)
+  [deploy] ausliefern übersprungen (vorherige Stufe fehlgeschlagen)
+Ergebnis: lint=OK, test=FEHLER, paket=übersprungen, ausliefern=übersprungen
+
+## 4. Abschlussprojekt: Aufgabenliste
+1 Eigenes Beispielprojekt mit mindestens drei Tests anlegen
+2 Pipeline mit Stufen lint, test, build, deploy beschreiben (ci.yml)
+3 Server-Hook einrichten, der die Pipeline nach dem Push startet (Modul 2)
+4 Release-Ordner mit Rollback verwenden (Modul 7)
+5 Verlauf und Kennzahlen auswerten
+6 Kurzbericht: Was lief, was nicht, was wurde nicht geprüft

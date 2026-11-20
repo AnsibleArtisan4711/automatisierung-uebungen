@@ -1,0 +1,28 @@
+
+## 1. Erstes Release
+umgeschaltet auf 1 (vorher: -)
+Gesundheitsprüfung: ok
+aktiv: 1
+
+## 2. Zweites Release, gesund
+umgeschaltet auf 2 (vorher: 1)
+Gesundheitsprüfung: ok
+aktiv: 2
+
+## 3. Drittes Release ist fehlerhaft: automatischer Rollback
+umgeschaltet auf 3 (vorher: 2)
+Gesundheitsprüfung: FEHLER
+Rollback auf 2
+aktiv: 2
+
+## 4. Releases bleiben erhalten (Rückfall möglich), aktiv ist 2
+1 2 3 
+ok v2
+
+## 5. Aufräumen: nur die letzten zwei Releases behalten (das aktive nie löschen)
+entfernt: 1
+entfernt: 2
+3 4 (aktiv: 4)
+
+## 6. Geheimnisse in Protokollen maskieren (Muster, siehe Übungsreihe P63)
+deploy --token=*** --host=test01

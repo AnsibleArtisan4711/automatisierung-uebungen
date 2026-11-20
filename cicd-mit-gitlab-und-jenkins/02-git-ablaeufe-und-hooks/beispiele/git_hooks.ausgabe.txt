@@ -1,0 +1,26 @@
+
+## 1. Zentrales Repository und Arbeitskopie anlegen
+Push ok
+
+## 2. Hook pre-receive: Meldungen müssen mit einer Ticketnummer (ABC-<Zahl>) beginnen
+ABGELEHNT: 'schnelle Aenderung' (Ticketnummer fehlt)        
+ ! [remote rejected] main -> main (pre-receive hook declined)
+error: failed to push some refs to '/tmp/p65/zentral.git'
+
+## 3. Meldung korrigieren (amend) und erneut pushen
+Push ok
+
+## 4. Hook post-receive: löst nach jedem Push einen Lauf der Pipeline aus
+post-receive: Lauf für <hash> auf main gestartet
+
+## 5. Zweig, Merge und Verlauf
+*   <hash> ABC-5 Merge funktion
+|\  
+| * <hash> ABC-4 Variable z
+|/  
+* <hash> ABC-3 Variable y
+* <hash> ABC-2 Variable x ergaenzt
+* <hash> ABC-1 Erste Fassung
+
+## 6. Hinweis
+Die Hooks laufen auf dem Server und prüfen alle Pushes; clientseitige Hooks (pre-commit) lassen sich umgehen.
