@@ -1,0 +1,51 @@
+
+## 1. Eine erste Konfiguration (HCL): beschreibt den Zielzustand, nicht die Schritte
+terraform {
+  required_version = ">= 1.6"
+}
+
+variable "projekt" {
+  type    = string
+  default = "demo"
+}
+
+resource "local_file" "begruessung" {
+  filename = "/tmp/p22/ziel/${var.projekt}/hallo.txt"
+  content  = "Hallo aus ${var.projekt}\n"
+}
+
+## 2. Der HCL-Parser liest die Datei (echt): Blöcke und Attribute als Datenstruktur
+Blöcke: ['resource', 'terraform', 'variable']
+Attribute von local_file.begruessung: ['content', 'filename']
+
+## 3. Prüfen, planen, anwenden (Modell)
+$ tf validate
+Konfiguration ist gültig.
+$ tf plan
+# local_file.begruessung wird erstellt
+  + filename = "/tmp/p22/ziel/demo/hallo.txt"
+  + content = "Hallo aus demo\n"
+  + file_permission = "0644"
+Plan: 1 hinzufügen, 0 ändern, 0 ersetzen, 0 löschen.
+$ tf apply
+# local_file.begruessung wird erstellt
+  + filename = "/tmp/p22/ziel/demo/hallo.txt"
+  + content = "Hallo aus demo\n"
+  + file_permission = "0644"
+Plan: 1 hinzufügen, 0 ändern, 0 ersetzen, 0 löschen.
+local_file.begruessung: erstellt
+Apply abgeschlossen: 1 hinzugefügt, 0 geändert, 0 ersetzt, 0 gelöscht.
+Datei auf dem Ziel: Hallo aus demo
+
+## 4. Deklarativ und idempotent: zweiter Plan ohne Änderung
+$ tf plan
+Keine Änderungen. Die Infrastruktur entspricht der Konfiguration.
+
+## 5. Syntaxfehler: der Parser meldet die Datei (Klammer fehlt)
+$ tf validate
+Fehler: Syntaxfehler in kaputt.tf (HCL-Parser: UnexpectedToken)
+
+## 6. Stand zu Lizenz und Fork (Text, nicht ausgeführt)
+Terraform (HashiCorp): vor August 2023 unter MPL, danach unter der Business Source License (BUSL).
+OpenTofu: Fork unter MPL 2.0, getragen von der Linux Foundation; erste Benennung OpenTF (August 2023), dann OpenTofu.
+Stand 20.11.2026 nach einer Übersichtsseite (Wikipedia); die Lizenzbedingungen im Wortlaut wurden nicht gelesen.

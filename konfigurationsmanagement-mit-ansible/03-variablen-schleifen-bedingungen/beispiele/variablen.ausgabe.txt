@@ -1,0 +1,40 @@
+
+## 1. Variablen aus Gruppen und Hosts (Vorrang: Host vor Gruppe vor all)
+  port: 80
+  umgebung: test
+  port: 8080
+  pakete: [nginx, curl]
+  port: 8081
+  web01: port=8080 umgebung=test
+  web02: port=8081 umgebung=test
+  db01: port=80 umgebung=test
+
+## 2. Vorrang an einem Beispiel: -e (extra vars) schlägt alles
+port: 8081
+port: 9999
+
+## 3. Schleifen (loop), Bedingungen (when) und register
+  skipping: [db01]
+  web01: 4 Dateien, port=8080
+  web02: 4 Dateien, port=8081
+  db01: 3 Dateien, port=80
+db01 : ok=3 changed=1 unreachable=0 failed=0 skipped=1 rescued=0 ignored=0 
+web01 : ok=4 changed=2 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+web02 : ok=4 changed=2 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+web01: nutzer_anna.txt nutzer_bernd.txt nutzer_carla.txt port.txt 
+db01: nutzer_anna.txt nutzer_bernd.txt nutzer_carla.txt 
+
+## 4. Dasselbe noch einmal: Schleifen und Bedingungen sind idempotent
+db01 : ok=3 changed=0 unreachable=0 failed=0 skipped=1 rescued=0 ignored=0 
+web01 : ok=4 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+web02 : ok=4 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+
+## 5. Fakten und Ausdrücke: Operatoren, Filter, default
+max=9 summe=16 sortiert=[3, 4, 9]
+undefiniert: Vorgabe
+leer-oder: ersatz
+port ist groesser 1024: True
+gruppen: ['alle_server', 'web']
+
+## 6. Fehlerbild: undefinierte Variable
+fatal: [web01]: FAILED! Task failed: Finalization of task args for 'ansible.builtin.debug' failed: Error while resolving value for 'msg': 'fehlt' is undefined

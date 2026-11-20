@@ -1,0 +1,85 @@
+
+## 1. Ad-hoc: ein Modul, ein Auftrag (copy legt eine Datei auf jedem Webserver an)
+  web01 | CHANGED
+  web02 | CHANGED
+web01: Hallo von web01
+web02: Hallo von web02
+
+## 2. Ad-hoc: command liest nur, ändert nichts (immer CHANGED, außer mit changed_when)
+  db01 | CHANGED | rc=0 >>
+  db01
+  web01
+  web02
+
+## 3. Ein Playbook (YAML): eine Play, ein Zielgruppe, mehrere Aufgaben (tasks)
+---
+- name: Basisstruktur auf den Servern
+  hosts: alle_server
+  gather_facts: false
+  tasks:
+    - name: Verzeichnisse anlegen
+      ansible.builtin.file:
+        path: "{{ ziel_wurzel }}/{{ inventory_hostname }}/{{ item }}"
+        state: directory
+        mode: "0755"
+      loop: [etc, var, log]
+
+    - name: Kennzeichnung schreiben
+      ansible.builtin.copy:
+        dest: "{{ ziel_wurzel }}/{{ inventory_hostname }}/etc/rolle.txt"
+        content: "Rolle: {{ group_names | join(',') }}\n"
+        mode: "0644"
+
+## 4. Syntaxprüfung und Aufgabenliste (ohne etwas zu ändern)
+$ ansible-playbook basis.yml --syntax-check
+
+playbook: basis.yml
+  play #1 (alle_server): Basisstruktur auf den Servern
+  Verzeichnisse anlegen
+  Kennzeichnung schreiben
+
+## 5. Trockenlauf (--check): zeigt, was geändert würde, und ändert nichts
+PLAY [Basisstruktur auf den Servern]
+TASK [Verzeichnisse anlegen]
+changed: [web01] => (item=etc)
+changed: [web01] => (item=var)
+changed: [web01] => (item=log)
+changed: [web02] => (item=etc)
+changed: [web02] => (item=var)
+changed: [web02] => (item=log)
+changed: [db01] => (item=etc)
+changed: [db01] => (item=var)
+changed: [db01] => (item=log)
+TASK [Kennzeichnung schreiben]
+changed: [web01]
+changed: [web02]
+changed: [db01]
+PLAY RECAP
+db01                       : ok=2    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web01                      : ok=2    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+web02                      : ok=2    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+Nach dem Trockenlauf existiert /tmp/p21/ziel/web01/etc: nein
+
+## 6. Echter Lauf, dann derselbe Lauf noch einmal (Idempotenz)
+Lauf 1:
+PLAY RECAP *********************************************************************
+db01 : ok=2 changed=2 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+web01 : ok=2 changed=2 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+web02 : ok=2 changed=2 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+
+Lauf 2:
+PLAY RECAP *********************************************************************
+db01 : ok=2 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+web01 : ok=2 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+web02 : ok=2 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+
+
+## 7. Ergebnis auf dem Ziel
+web01: etc hallo.txt log var | Rolle: alle_server,web
+db01: etc log var | Rolle: alle_server,db
+
+## 8. Fehler: eine Aufgabe schlägt fehl, der Lauf stoppt für diesen Host
+fatal: [db01]: FAILED! ... "rc": 2
+PLAY RECAP
+db01 : ok=0 changed=0 unreachable=0 failed=1 skipped=0 rescued=0 ignored=0 
+Rückgabecode des Playbooks: 2

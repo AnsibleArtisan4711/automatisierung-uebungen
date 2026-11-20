@@ -1,0 +1,60 @@
+
+## 1. Version und Konfigurationsdatei
+ansible [core VERSION]
+  config file = /tmp/p21/proj/ansible.cfg
+
+## 2. Das Inventar (INI-Format) und die Gruppen
+[web]
+web01 ansible_connection=local
+web02 ansible_connection=local
+
+[db]
+db01 ansible_connection=local
+
+[alle_server:children]
+web
+db
+
+[alle_server:vars]
+ziel_wurzel=/tmp/p21/ziel
+$ ansible-inventory --graph
+@all:
+  |--@ungrouped:
+  |--@alle_server:
+  |  |--@web:
+  |  |  |--web01
+  |  |  |--web02
+  |  |--@db:
+  |  |  |--db01
+
+## 3. Die Variablen eines Hosts (Gruppenvariable wird vererbt)
+{'ansible_connection': 'local', 'ziel_wurzel': '/tmp/p21/ziel'}
+
+## 4. Hosts nach Muster auswählen (--list-hosts)
+Muster 'all':
+  web01
+  web02
+  db01
+Muster 'web':
+  web01
+  web02
+Muster 'web:db':
+  web01
+  web02
+  db01
+Muster 'all:!db':
+  web01
+  web02
+Muster 'web01':
+  web01
+
+## 5. Idempotenz: gleicher Auftrag zweimal (CHANGED beim ersten, SUCCESS ohne Änderung beim zweiten Mal)
+Lauf 1:
+  web01 | CHANGED
+Lauf 2:
+  web01 | SUCCESS
+Verzeichnis: 750 /tmp/p21/ziel/web01/daten
+
+## 6. Agentenlos: Ansible öffnet eine Verbindung, überträgt das Modul, führt es aus und räumt auf (Auszug aus -vvv)
+<web01> ESTABLISH LOCAL CONNECTION FOR USER: <Benutzer>
+Using module file .../ansible/modules/ping.py

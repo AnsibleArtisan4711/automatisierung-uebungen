@@ -1,0 +1,40 @@
+
+## 1. Eigene Ressource und Konfiguration des Projekts
+$ dsc compile web02.yaml bereit
+kompiliert: web02.json (4 Ressourcen) + Prüfsumme
+
+## 2. Bereitstellung (Pull-Verzeichnis) und LCM des Knotens
+$ dsc lcm-set web02 RefreshMode=Pull PullDir=/tmp/p24/pull ConfigurationMode=ApplyAndAutoCorrect
+LCM von web02 gesetzt
+$ dsc refresh web02
+Pull: neue Konfiguration übernommen (Prüfsumme 298d0c9d)
+[Set]  File/Startseite: angewendet
+[Set]  Notiz/Betrieb: angewendet
+[Set]  Service/Web: angewendet
+[Set]  Setting/Port: angewendet
+Konsistenzlauf (neue Konfiguration angewendet): 4 Änderung(en)
+
+## 3. Drift: Datei gelöscht, Notiz geändert
+$ dsc test bereit/web02.json
+[Test] File/Startseite: ABWEICHUNG
+[Test] Notiz/Betrieb: ABWEICHUNG
+[Test] Service/Web: im Sollzustand
+[Test] Setting/Port: im Sollzustand
+InDesiredState: False
+Rückgabecode: 1
+
+## 4. Der nächste Konsistenzlauf korrigiert
+$ dsc refresh web02
+Pull: keine neue Konfiguration
+[Set]  File/Startseite: angewendet
+[Set]  Notiz/Betrieb: angewendet
+[Test] Service/Web: im Sollzustand
+[Test] Setting/Port: im Sollzustand
+ApplyAndAutoCorrect: 2 Abweichung(en) korrigiert
+
+## 5. Abnahmeliste (automatisch)
+ok   Konfiguration kompiliert mit Prüfsumme
+ok   Sollzustand erreicht (test)
+ok   Startseite vorhanden
+ok   Notiz wiederhergestellt
+ok   LCM im Pull-Modus mit AutoCorrect

@@ -1,0 +1,53 @@
+
+## 1. Push: die Konfiguration wird sofort auf den Knoten angewendet
+$ dsc compile web01.yaml push
+kompiliert: web01.json (3 Ressourcen) + Prüfsumme
+$ dsc set push/web01.json
+[Set]  File/Startseite: angewendet
+[Set]  Service/Web: angewendet
+[Set]  Setting/Port: angewendet
+Zusammenfassung: 3 Ressource(n) angewendet
+
+## 2. Pull: die Konfiguration liegt in einem Verzeichnis (Pull-Server-Modell), der Knoten holt sie ab
+$ dsc compile web01.yaml pull
+kompiliert: web01.json (3 Ressourcen) + Prüfsumme
+$ dsc lcm-set web01 RefreshMode=Pull PullDir=/tmp/p24/pull-knoten ConfigurationMode=ApplyAndAutoCorrect
+LCM von web01 gesetzt
+$ dsc refresh web01
+Pull: neue Konfiguration übernommen (Prüfsumme cf4c6647)
+[Set]  File/Startseite: angewendet
+[Set]  Service/Web: angewendet
+[Set]  Setting/Port: angewendet
+Konsistenzlauf (neue Konfiguration angewendet): 3 Änderung(en)
+
+## 3. Nochmal abfragen: keine neue Konfiguration, kein Drift
+$ dsc refresh web01
+Pull: keine neue Konfiguration
+[Test] File/Startseite: im Sollzustand
+[Test] Service/Web: im Sollzustand
+[Test] Setting/Port: im Sollzustand
+ApplyAndAutoCorrect: 0 Abweichung(en) korrigiert
+
+## 4. Der Betreiber ändert die Konfiguration (neue Startseite) und stellt sie bereit
+$ dsc compile web01.yaml pull
+kompiliert: web01.json (3 Ressourcen) + Prüfsumme
+$ dsc refresh web01
+Pull: neue Konfiguration übernommen (Prüfsumme 56372efa)
+[Set]  File/Startseite: angewendet
+[Test] Service/Web: im Sollzustand
+[Test] Setting/Port: im Sollzustand
+Konsistenzlauf (neue Konfiguration angewendet): 1 Änderung(en)
+Hallo, neue Fassung
+
+## 5. Beschädigte Konfiguration: die Prüfsumme stimmt nicht
+$ dsc refresh web01
+Fehler: Prüfsumme der Konfiguration stimmt nicht - Konfiguration wird nicht übernommen
+
+## 6. Konfiguration fehlt im Pull-Verzeichnis
+$ dsc refresh web01
+Fehler: Pull-Verzeichnis enthält keine Konfiguration für web01
+
+## 7. Pull im echten DSC 1.1 (Fachwissen, nicht ausgeführt)
+Als Pull-Quellen nennt die Dokumentation einen HTTP-Dienst (ConfigurationRepositoryWeb) oder eine SMB-Freigabe (ConfigurationRepositoryShare);
+Module (ResourceRepository...) und Berichte (ReportServerWeb) haben eigene Einstellungen. Einrichtung des Pull-Servers, Zertifikate und
+Registrierungsschlüssel sind hier nicht gezeigt und wurden nicht geprüft.

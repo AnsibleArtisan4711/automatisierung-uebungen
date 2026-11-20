@@ -1,0 +1,61 @@
+
+## 1. Rollengerüst anlegen (ansible-galaxy role init, ohne Netzwerk)
+- Role roles/webserver was created successfully
+  webserver/README.md
+  webserver/defaults/main.yml
+  webserver/handlers/main.yml
+  webserver/meta/main.yml
+  webserver/tasks/main.yml
+  webserver/tests/inventory
+  webserver/tests/test.yml
+  webserver/vars/main.yml
+
+## 2. Rolle füllen: defaults (niedrigster Vorrang), tasks, templates, handlers, meta
+  roles/basis/tasks/main.yml
+  roles/webserver/defaults/main.yml
+  roles/webserver/handlers/main.yml
+  roles/webserver/meta/main.yml
+  roles/webserver/tasks/main.yml
+  roles/webserver/templates/seite.html.j2
+  roles/webserver/tests/test.yml
+  roles/webserver/vars/main.yml
+
+## 3. Playbook, das die Rolle einsetzt (Rollenvariablen überschreiben die defaults)
+---
+- hosts: web
+  gather_facts: false
+  roles:
+    - role: webserver
+      vars:
+        web_port: 8080
+        web_seiten: [index, kontakt]
+TASK [basis : Basisdatei (Abhängigkeit der Rolle webserver)]
+TASK [webserver : Wurzelverzeichnis]
+TASK [webserver : Seiten aus Vorlage]
+RUNNING HANDLER [webserver : Webserver neu laden]
+web01 : ok=4 changed=4 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+web02 : ok=4 changed=4 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+
+## 4. Ergebnis (web01) und Abhängigkeit
+  /tmp/p21/ziel/web01:
+  basis.txt
+  reload.log
+  www
+  
+  /tmp/p21/ziel/web01/www:
+  index.html
+  kontakt.html
+<h1>web01: kontakt</h1><p>Port 8080</p>
+
+## 5. Nur Teile ausführen: Tags
+TASK TAGS: [inhalt, verzeichnis]
+TASK [webserver : Wurzelverzeichnis]
+web01 : ok=1 changed=1 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+Seiten nach --tags verzeichnis: 0
+TASK [basis : Basisdatei (Abhängigkeit der Rolle webserver)]
+TASK [webserver : Seiten aus Vorlage]
+web01 : ok=3 changed=1 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+Seiten nach --skip-tags verzeichnis: 2
+
+## 6. Fehlerbild: Rolle nicht gefunden
+[ERROR]: The role 'gibt_es_nicht' was not found in: <Suchpfade>

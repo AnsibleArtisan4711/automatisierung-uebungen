@@ -1,0 +1,28 @@
+
+## 1. Die Dateien: user-data, meta-data (instance-id) und optional network-config
+instance-id: web01-v1
+local-hostname: web01
+
+## 2. Vor dem Bau prüfen
+Valid schema user-data
+Valid schema network-config
+
+## 3. Seed-Abbild erzeugen (cloud-localds) und seine Eigenschaften
+Volume id: cidata
+Dateien im Abbild:
+/meta-data
+/network-config
+/user-data
+
+## 4. Der Inhalt im Abbild stimmt mit den Dateien überein
+gleich: user-data
+gleich: meta-data
+gleich: network-config
+
+## 5. Neue Instanz: andere instance-id (cloud-init behandelt das als neuen ersten Start, Fachwissen)
+instance-id: web01-v2
+
+## 6. Alternativen und Grenzen
+NoCloud ist eine von mehreren Datenquellen (weitere: Cloud-Anbieter, Konfigurationslaufwerk, Proxmox-Cloud-Init-Laufwerk).
+Nicht ausgeführt: das Einbinden des Abbilds in eine VM und der Start; ob und wann cloud-init die Daten übernimmt, wurde nicht
+in einer VM geprüft.

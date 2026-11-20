@@ -1,0 +1,29 @@
+
+## 1. Ein Quellabbild (qcow2, 1 GiB, leer)
+file format: qcow2
+virtual size: 1 GiB (1073741824 bytes)
+
+## 2. Umwandeln für andere Plattformen (qemu-img convert)
+vorlage.vhdx vhdx
+vorlage.vhd vpc
+vorlage.vmdk vmdk
+vorlage.raw raw
+
+## 3. Die Größen stimmen überein (virtuelle Größe in Bytes)
+vorlage.qcow2 1073741824
+vorlage.vhdx 1073741824
+vorlage.vhd 1073995776
+vorlage.vmdk 1073741824
+vorlage.raw 1073741824
+
+## 4. Vergleich der Abbilder auf Inhaltsgleichheit (qemu-img compare)
+Images are identical.
+Images are identical.
+
+## 5. Aufgabenteilung je Plattform (Fachwissen, NICHT ausgeführt)
+Hyper-V : virtuelle Festplatte als VHDX; Generation 2 (UEFI) braucht ein UEFI-fähiges Abbild; Vorlage = VM oder Festplatte
+          kopieren; Windows-Vorlagen werden mit Sysprep verallgemeinert (Modul 7).
+Proxmox : Abbild als Festplatte der VM importieren, VM als Vorlage markieren, Klone (verknüpft oder vollständig) anlegen;
+          cloud-init-Laufwerk über die Oberfläche oder die Befehlszeile hinzufügen.
+Cloud   : Anbieter stellen fertige Cloud-Abbilder bereit; sie werden meist mit user-data (cloud-init) eingerichtet.
+Befehle und Menünamen dazu wurden nicht geprüft; die Dokumentation von Hyper-V und Proxmox wurde nicht gelesen.

@@ -1,0 +1,88 @@
+
+## 1. Drei Ressourcen mit Verweisen: Datenbank-Konfiguration, App-Konfiguration, Start-Skript
+variable "port" {
+  type    = number
+  default = 5432
+}
+
+resource "local_file" "db" {
+  filename = "/tmp/p22/ziel/db.conf"
+  content  = "port=${var.port}\n"
+}
+
+resource "local_file" "app" {
+  filename = "/tmp/p22/ziel/app.conf"
+  content  = "db_datei=${local_file.db.filename}\n"
+}
+
+resource "local_file" "start" {
+  filename = "/tmp/p22/ziel/start.txt"
+  content  = "startet nach ${local_file.app.id}\n"
+}
+
+## 2. Abhängigkeitsgraph: Reihenfolge ergibt sich aus den Verweisen, nicht aus der Dateireihenfolge
+$ tf graph
+local_file.db <- (keine)
+local_file.app <- local_file.db
+local_file.start <- local_file.app
+
+## 3. Plan (Verweis auf id: erst nach dem Anlegen bekannt)
+$ tf plan
+# local_file.db wird erstellt
+  + filename = "/tmp/p22/ziel/db.conf"
+  + content = "port=5432\n"
+  + file_permission = "0644"
+# local_file.app wird erstellt
+  + filename = "/tmp/p22/ziel/app.conf"
+  + content = "db_datei=/tmp/p22/ziel/db.conf\n"
+  + file_permission = "0644"
+# local_file.start wird erstellt
+  + filename = "/tmp/p22/ziel/start.txt"
+  + content = "startet nach (bekannt nach apply)\n"
+  + file_permission = "0644"
+Plan: 3 hinzufügen, 0 ändern, 0 ersetzen, 0 löschen.
+
+## 4. Apply und ein zweiter Plan (idempotent)
+Plan: 3 hinzufügen, 0 ändern, 0 ersetzen, 0 löschen.
+local_file.db: erstellt
+local_file.app: erstellt
+local_file.start: erstellt
+Apply abgeschlossen: 3 hinzugefügt, 0 geändert, 0 ersetzt, 0 gelöscht.
+$ tf plan
+Keine Änderungen. Die Infrastruktur entspricht der Konfiguration.
+
+## 5. Änderung eines Werts: nur db wird geändert, app und start bleiben
+$ tf -var port=5433 plan
+# local_file.db wird geändert
+  ~ content = "port=5433\n" (vorher: "port=5432\n")
+Plan: 0 hinzufügen, 1 ändern, 0 ersetzen, 0 löschen.
+Plan: 0 hinzufügen, 1 ändern, 0 ersetzen, 0 löschen.
+local_file.db: geändert
+Apply abgeschlossen: 0 hinzugefügt, 1 geändert, 0 ersetzt, 0 gelöscht.
+
+## 6. Neuer Dateiname erzwingt Ersetzen (löschen und neu anlegen)
+$ tf -var port=5433 plan
+# local_file.app wird ersetzt
+  -/+ filename = "/tmp/p22/ziel/anwendung.conf" (vorher: "/tmp/p22/ziel/app.conf")
+# local_file.start wird geändert
+  ~ content = "startet nach (bekannt nach apply)\n" (vorher: "startet nach id-c1700024\n")
+Plan: 0 hinzufügen, 1 ändern, 1 ersetzen, 0 löschen.
+Plan: 0 hinzufügen, 1 ändern, 1 ersetzen, 0 löschen.
+local_file.app: ersetzt
+local_file.start: geändert
+Apply abgeschlossen: 0 hinzugefügt, 1 geändert, 1 ersetzt, 0 gelöscht.
+anwendung.conf
+db.conf
+start.txt
+
+## 7. Destroy: in umgekehrter Reihenfolge
+$ tf destroy
+local_file.start: gelöscht
+local_file.app: gelöscht
+local_file.db: gelöscht
+Destroy abgeschlossen.
+
+## 8. Zyklus: a verweist auf b, b auf a
+$ tf validate
+Konfiguration ist UNGÜLTIG:
+  - Zyklus in den Abhängigkeiten: local_file.a, local_file.b

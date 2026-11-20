@@ -1,0 +1,54 @@
+
+## 1. Ausgangslage: alles im Sollzustand
+$ dsc test out/web01.json
+[Test] File/Startseite: im Sollzustand
+[Test] Service/Web: im Sollzustand
+[Test] Setting/Port: im Sollzustand
+InDesiredState: True
+
+## 2. Drift herbeiführen: Datei von Hand ändern, Dienst anhalten, Einstellung ändern
+
+## 3. Test zeigt alle Abweichungen und liefert Rückgabecode 1
+$ dsc test out/web01.json
+[Test] File/Startseite: ABWEICHUNG
+[Test] Service/Web: ABWEICHUNG
+[Test] Setting/Port: ABWEICHUNG
+InDesiredState: False
+Rückgabecode: 1
+
+## 4. Ein Knoten im Modus ApplyOnly ändert nach dem ersten Anwenden nichts mehr
+$ dsc lcm-set web01 ConfigurationMode=ApplyOnly
+LCM von web01 gesetzt
+$ dsc refresh web01
+ApplyOnly: keine Prüfung nach dem ersten Anwenden
+
+## 5. ApplyAndMonitor meldet nur
+$ dsc lcm-set web01 ConfigurationMode=ApplyAndMonitor
+LCM von web01 gesetzt
+$ dsc refresh web01
+[Test] File/Startseite: ABWEICHUNG
+[Test] Service/Web: ABWEICHUNG
+[Test] Setting/Port: ABWEICHUNG
+ApplyAndMonitor: 3 Abweichung(en) gemeldet, nichts geändert
+Von Hand geändert
+
+## 6. ApplyAndAutoCorrect stellt den Sollzustand wieder her
+$ dsc lcm-set web01 ConfigurationMode=ApplyAndAutoCorrect
+LCM von web01 gesetzt
+$ dsc refresh web01
+[Set]  File/Startseite: angewendet
+[Set]  Service/Web: angewendet
+[Set]  Setting/Port: angewendet
+ApplyAndAutoCorrect: 3 Abweichung(en) korrigiert
+Hallo von web01
+
+## 7. Danach wieder im Sollzustand
+$ dsc test out/web01.json
+[Test] File/Startseite: im Sollzustand
+[Test] Service/Web: im Sollzustand
+[Test] Setting/Port: im Sollzustand
+InDesiredState: True
+
+## 8. Wichtig (Fachwissen): AutoCorrect heilt nur, was beschrieben ist; wer den Sollzustand ändern will, ändert die Konfiguration, nicht den Knoten
+Abweichungen sind nicht automatisch Fehler: ein Notfalleingriff kann berechtigt sein. Darum wird entschieden, welche Knoten nur melden
+(Monitor) und welche automatisch korrigieren. Im echten DSC 1.1 legt das der LCM fest; hier nur als Modell gezeigt.

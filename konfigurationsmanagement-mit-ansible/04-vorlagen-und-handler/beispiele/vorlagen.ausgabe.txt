@@ -1,0 +1,81 @@
+
+## 1. Die Vorlage (Jinja2) und die Variablen
+# Verwaltet von Ansible, nicht von Hand ändern
+server {
+    listen {{ port }};
+    server_name {{ server_name }};
+{% for b in backends %}
+    upstream_{{ loop.index }} {{ b }};
+{% endfor %}
+{% if port != 80 %}
+    # nicht der Standardport
+{% endif %}
+}
+port: 8080
+server_name: "{{ inventory_hostname }}.lab.example"
+backends: [10.0.0.11, 10.0.0.12]
+
+## 2. Playbook mit template-Modul und Handler (läuft nur, wenn sich die Datei ändert)
+---
+- hosts: web
+  gather_facts: false
+  tasks:
+    - name: Konfiguration aus Vorlage
+      ansible.builtin.template:
+        src: web.conf.j2
+        dest: "{{ ziel_wurzel }}/{{ inventory_hostname }}/web.conf"
+        mode: "0644"
+      notify: Dienst neu laden
+
+  handlers:
+    - name: Dienst neu laden
+      ansible.builtin.copy:
+        dest: "{{ ziel_wurzel }}/{{ inventory_hostname }}/reload.log"
+        content: "neu geladen\n"
+
+## 3. Erster Lauf: Datei neu, Handler läuft
+TASK [Konfiguration aus Vorlage]
+changed: [web01]
+changed: [web02]
+RUNNING HANDLER [Dienst neu laden]
+changed: [web01]
+changed: [web02]
+web01 : ok=2 changed=2 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+web02 : ok=2 changed=2 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+
+## 4. Das erzeugte Ergebnis (web01)
+# Verwaltet von Ansible, nicht von Hand ändern
+server {
+    listen 8080;
+    server_name web01.lab.example;
+    upstream_1 10.0.0.11;
+    upstream_2 10.0.0.12;
+    # nicht der Standardport
+}
+
+## 5. Zweiter Lauf ohne Änderung: Handler läuft nicht
+web01 : ok=1 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+web02 : ok=1 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+reload.log vorhanden: nein
+
+## 6. Nach Änderung der Variablen läuft der Handler wieder (nur Host web02 mit eigenem Port)
+ok: [web01]
+changed: [web02]
+RUNNING HANDLER [Dienst neu laden]
+changed: [web02]
+web01 : ok=1 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+web02 : ok=2 changed=2 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+    listen 9090;
+
+## 7. Vorschau mit Unterschied: --check --diff zeigt nur die Zeilenänderung
+- listen 9090;
++ listen 9191;
+web02 : ok=2 changed=1 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+
+## 8. Handler sofort ausführen und Reihenfolge (meta: flush_handlers)
+TASK [ansible.builtin.copy]
+TASK [ansible.builtin.meta]
+RUNNING HANDLER [melden]
+  msg="Handler gelaufen"
+TASK [ansible.builtin.debug]
+  msg="nach dem Handler"

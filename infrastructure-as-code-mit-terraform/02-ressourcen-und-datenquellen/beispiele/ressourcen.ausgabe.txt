@@ -1,0 +1,101 @@
+
+## 1. Ressourcen mit count und eine Datenquelle (liest eine vorhandene Datei)
+variable "anzahl" {
+  type    = number
+  default = 3
+}
+
+data "local_file" "info" {
+  filename = "/tmp/p22/vorhanden/info.txt"
+}
+
+resource "local_file" "knoten" {
+  count    = var.anzahl
+  filename = "/tmp/p22/ziel/knoten-${count.index}.txt"
+  content  = "Knoten ${count.index}: ${data.local_file.info.content}"
+}
+
+resource "local_file" "uebersicht" {
+  filename   = "/tmp/p22/ziel/uebersicht.txt"
+  content    = "Anzahl Knoten: ${var.anzahl}\n"
+  depends_on = [local_file.knoten]
+}
+
+## 2. Plan: drei Knoten und die Übersicht (die Übersicht erst nach den Knoten)
+$ tf plan
+# local_file.knoten[0] wird erstellt
+  + filename = "/tmp/p22/ziel/knoten-0.txt"
+  + content = "Knoten 0: Standort: Labor\n"
+  + file_permission = "0644"
+# local_file.knoten[1] wird erstellt
+  + filename = "/tmp/p22/ziel/knoten-1.txt"
+  + content = "Knoten 1: Standort: Labor\n"
+  + file_permission = "0644"
+# local_file.knoten[2] wird erstellt
+  + filename = "/tmp/p22/ziel/knoten-2.txt"
+  + content = "Knoten 2: Standort: Labor\n"
+  + file_permission = "0644"
+# local_file.uebersicht wird erstellt
+  + filename = "/tmp/p22/ziel/uebersicht.txt"
+  + content = "Anzahl Knoten: 3\n"
+  + file_permission = "0644"
+Plan: 4 hinzufügen, 0 ändern, 0 ersetzen, 0 löschen.
+
+## 3. Anwenden und Ergebnis
+$ tf apply
+# local_file.knoten[0] wird erstellt
+  + filename = "/tmp/p22/ziel/knoten-0.txt"
+  + content = "Knoten 0: Standort: Labor\n"
+  + file_permission = "0644"
+# local_file.knoten[1] wird erstellt
+  + filename = "/tmp/p22/ziel/knoten-1.txt"
+  + content = "Knoten 1: Standort: Labor\n"
+  + file_permission = "0644"
+# local_file.knoten[2] wird erstellt
+  + filename = "/tmp/p22/ziel/knoten-2.txt"
+  + content = "Knoten 2: Standort: Labor\n"
+  + file_permission = "0644"
+# local_file.uebersicht wird erstellt
+  + filename = "/tmp/p22/ziel/uebersicht.txt"
+  + content = "Anzahl Knoten: 3\n"
+  + file_permission = "0644"
+Plan: 4 hinzufügen, 0 ändern, 0 ersetzen, 0 löschen.
+local_file.knoten[0]: erstellt
+local_file.knoten[1]: erstellt
+local_file.knoten[2]: erstellt
+local_file.uebersicht: erstellt
+Apply abgeschlossen: 4 hinzugefügt, 0 geändert, 0 ersetzt, 0 gelöscht.
+knoten-0.txt
+knoten-1.txt
+knoten-2.txt
+uebersicht.txt
+Knoten 2: Standort: Labor
+
+## 4. Weniger Knoten: count von 3 auf 2 löscht den letzten
+$ tf -var anzahl=2 plan
+# local_file.uebersicht wird geändert
+  ~ content = "Anzahl Knoten: 2\n" (vorher: "Anzahl Knoten: 3\n")
+# local_file.knoten[2] wird gelöscht
+  - filename = "/tmp/p22/ziel/knoten-2.txt"
+Plan: 0 hinzufügen, 1 ändern, 0 ersetzen, 1 löschen.
+$ tf -var anzahl=2 apply
+# local_file.uebersicht wird geändert
+  ~ content = "Anzahl Knoten: 2\n" (vorher: "Anzahl Knoten: 3\n")
+# local_file.knoten[2] wird gelöscht
+  - filename = "/tmp/p22/ziel/knoten-2.txt"
+Plan: 0 hinzufügen, 1 ändern, 0 ersetzen, 1 löschen.
+local_file.uebersicht: geändert
+local_file.knoten[2]: gelöscht
+Apply abgeschlossen: 0 hinzugefügt, 1 geändert, 0 ersetzt, 1 gelöscht.
+knoten-0.txt
+knoten-1.txt
+uebersicht.txt
+
+## 5. Datenquelle ohne Datei: Fehler beim Planen
+$ tf plan
+Fehler: Datenquelle data.local_file.info: Datei /tmp/p22/vorhanden/info.txt nicht gefunden
+
+## 6. Ressourcentyp unbekannt (das Modell kennt nur local_file)
+$ tf validate
+Konfiguration ist UNGÜLTIG:
+  - Ressourcentyp "aws_instance" kennt das Modell nicht (nur local_file)

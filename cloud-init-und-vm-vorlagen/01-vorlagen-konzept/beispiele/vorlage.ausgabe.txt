@@ -1,0 +1,31 @@
+
+## 1. Idee: eine gepflegte Vorlage, viele Klone
+Golden Image = gepflegtes, möglichst allgemeines Abbild (Betriebssystem, Updates, Grundwerkzeuge, keine Geheimnisse).
+Klone entstehen aus der Vorlage und erhalten ihre Besonderheiten (Name, Netz, Benutzer) beim ersten Start, z. B. mit cloud-init.
+
+## 2. Eine Basis-Abbilddatei anlegen (leer, 2 GiB, qcow2) und ansehen
+file format: qcow2
+virtual size: 2 GiB (2147483648 bytes)
+
+## 3. Differenzdatenträger: Klone verweisen auf die Vorlage (Backing File) und sind anfangs winzig
+file format: qcow2
+virtual size: 2 GiB (2147483648 bytes)
+backing file: vorlage-v1.qcow2
+backing file format: qcow2
+-r--r--r-- vorlage-v1.qcow2
+-rw-r--r-- web01.qcow2
+
+## 4. Die Kette ansehen (Klon -> Vorlage)
+image = web02.qcow2
+backing file = vorlage-v1.qcow2
+image = vorlage-v1.qcow2
+
+## 5. Schreibschutz und Prüfsumme der Vorlage festhalten (Versionsstand)
+64 Zeichen vorlage-v1.qcow2
+vorlage-v1.qcow2: OK
+
+## 6. Eine veränderte Kopie fällt über die Prüfsumme auf
+kopie.qcow2: FAILED
+WARNING: 1 computed checksum did NOT match
+Hinweis (Fachwissen): Der Schreibschutz der Vorlage (r--r--r--) schützt nicht gegen den Benutzer root. Wird eine Vorlage verändert,
+während Klone auf ihr aufbauen, können die Klone beschädigt werden. Darum neue Versionen als neue Datei anlegen (vorlage-v2.qcow2).

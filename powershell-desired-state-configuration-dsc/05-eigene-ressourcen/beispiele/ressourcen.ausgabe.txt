@@ -1,0 +1,54 @@
+
+## 1. Eine eigene Ressource besteht aus drei Funktionen: get, test, set (Modell als Python-Datei)
+import os
+TYPE = 'Notiz'
+KEYS = ['Titel']
+
+def _pfad(root, node, pr):
+    return os.path.join(root, 'knoten', node, 'notizen', pr['Titel'] + '.txt')
+
+def get(root, node, pr):
+    p = _pfad(root, node, pr)
+    return {'Vorhanden': os.path.exists(p), 'Text': open(p, encoding='utf-8').read() if os.path.exists(p) else None}
+
+def test(root, node, pr):
+    g = get(root, node, pr)
+    return g['Vorhanden'] and g['Text'] == pr.get('Text', '')
+
+def set(root, node, pr):
+    p = _pfad(root, node, pr)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, 'w', encoding='utf-8').write(pr.get('Text', ''))
+
+## 2. Ohne das Modul ist der Typ unbekannt
+$ dsc compile cfg.yaml out
+Fehler: Unbekannter Ressourcentyp: Notiz (Modell kennt: File, Service, Setting)
+
+## 3. Mit dem Modul (Umgebungsvariable DSC_MODULES): kompilieren, prüfen, anwenden, prüfen
+$ dsc compile cfg.yaml out
+kompiliert: srv01.json (1 Ressourcen) + Prüfsumme
+$ dsc test out/srv01.json
+[Test] Notiz/Hinweis: ABWEICHUNG
+InDesiredState: False
+$ dsc set out/srv01.json
+[Set]  Notiz/Hinweis: angewendet
+Zusammenfassung: 1 Ressource(n) angewendet
+$ dsc test out/srv01.json
+[Test] Notiz/Hinweis: im Sollzustand
+InDesiredState: True
+Wartungsfenster Sonntag
+
+## 4. Pflichteigenschaft der eigenen Ressource fehlt
+$ dsc compile f1.yaml out
+Fehler: Notiz/Hinweis: Pflichteigenschaft Titel fehlt
+
+## 5. So sieht eine eigene Ressource in PowerShell aus (TEXT, NICHT ausgeführt, Syntax ungeprüft)
+# Skriptbasiert (Fachwissen): ein Modul mit drei Funktionen und einem Schema
+function Get-TargetResource  { param([string]$Titel) ... }
+function Test-TargetResource { param([string]$Titel, [string]$Text) ... }   # $true oder $false
+function Set-TargetResource  { param([string]$Titel, [string]$Text) ... }
+# Klassenbasiert (Fachwissen): [DscResource()] class Notiz { [DscProperty(Key)] [string]$Titel; [bool]Test() {...}; [void]Set() {...}; [Notiz]Get() {...} }
+
+## 6. Grundregeln für eigene Ressourcen (Fachwissen, aus dem Modell abgeleitet)
+Test ändert nie etwas und liefert nur wahr oder falsch. Set muss idempotent sein. Get beschreibt den Ist-Zustand. Der Schlüssel (hier
+Titel) bestimmt, welche Instanz gemeint ist. Das Modell zeigt das Prinzip, nicht die Technik von PowerShell (MOF-Schema, Module, Gallery).

@@ -1,0 +1,56 @@
+
+## 1. Eine Konfiguration mit drei Ressourcen (Dienst steht VOR der Datei, hängt aber von ihr ab)
+configuration: Webserver
+node: web01
+resources:
+  - type: Service
+    name: Web
+    props: {Name: W3SVC, State: Running, StartupType: Automatic}
+    dependsOn: [File/Startseite]
+  - type: File
+    name: Startseite
+    props: {DestinationPath: /inetpub/index.html, Contents: "Hallo von web01\n", Ensure: Present}
+  - type: Setting
+    name: Port
+    props: {Key: http_port, Value: "80"}
+
+## 2. Kompilieren: Reihenfolge nach Abhängigkeiten, plus Prüfsumme
+$ dsc compile web01.yaml out
+kompiliert: web01.json (3 Ressourcen) + Prüfsumme
+['File/Startseite', 'Service/Web', 'Setting/Port']
+Prüfsummendatei: 65 Zeichen (64 + Zeilenende)
+
+## 3. Anwenden in dieser Reihenfolge
+$ dsc set out/web01.json
+[Set]  File/Startseite: angewendet
+[Set]  Service/Web: angewendet
+[Set]  Setting/Port: angewendet
+Zusammenfassung: 3 Ressource(n) angewendet
+
+## 4. Fehler beim Kompilieren: Pflichteigenschaft fehlt
+$ dsc compile f1.yaml out
+Fehler: File/Startseite: Pflichteigenschaft DestinationPath fehlt
+
+## 5. Fehler: dependsOn verweist auf etwas, das es nicht gibt
+$ dsc compile f2.yaml out
+Fehler: Service/Web: dependsOn verweist auf unbekannte Ressource File/Fehlt
+
+## 6. Fehler: Zyklus
+$ dsc compile f3.yaml out
+Fehler: Zyklus oder unbekannte Abhängigkeit bei: Setting/A, Setting/B
+
+## 7. Fehler: unbekannter Ressourcentyp und YAML-Syntax
+$ dsc compile f4.yaml out
+Fehler: Unbekannter Ressourcentyp: Registry (Modell kennt: File, Service, Setting)
+$ dsc compile f5.yaml out
+Fehler: Syntaxfehler in f5.yaml (YAML)
+
+## 8. Die gleiche Konfiguration in PowerShell (TEXT, NICHT ausgeführt, Syntax ungeprüft)
+Configuration Webserver {
+    Node 'web01' {
+        File Startseite { DestinationPath = 'C:\inetpub\index.html'; Contents = 'Hallo von web01'; Ensure = 'Present' }
+        Service Web     { Name = 'W3SVC'; State = 'Running'; StartupType = 'Automatic'; DependsOn = '[File]Startseite' }
+    }
+}
+# Webserver -OutputPath .\out     (erzeugt je Knoten eine MOF-Datei)
+# Start-DscConfiguration -Path .\out -Wait -Verbose

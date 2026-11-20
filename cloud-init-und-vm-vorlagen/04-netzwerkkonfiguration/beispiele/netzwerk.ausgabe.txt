@@ -1,0 +1,44 @@
+
+## 1. Statische Adresse (Netzwerk-Konfiguration, Version 2)
+network:
+  version: 2
+  ethernets:
+    eth0:
+      addresses: [10.50.0.21/24]
+      routes:
+        - to: default
+          via: 10.50.0.1
+      nameservers:
+        addresses: [10.50.0.2]
+
+## 2. Schema prüfen
+$ cloud-init schema -c network-config --schema-type network-config
+Valid schema network-config
+
+## 3. In netplan umsetzen (Werkzeug von cloud-init, ohne Wirkung auf dieses System)
+Datei: ./etc/netplan/50-cloud-init.yaml
+network:
+    ethernets:
+        eth0:
+            addresses:
+            - 10.50.0.21/24
+            nameservers:
+                addresses:
+                - 10.50.0.2
+            routes:
+            -   to: default
+                via: 10.50.0.1
+    version: 2
+
+## 4. DHCP statt fester Adresse
+$ cloud-init schema -c dhcp.yaml --schema-type network-config
+Valid schema dhcp.yaml
+
+## 5. Tippfehler in der Konfiguration
+Invalid network-config falsch.yaml
+Error: Cloud config schema errors: format-l5.c13: Invalid netplan schema. Error in network definition: unknown key 'adress'
+            adress:
+
+## 6. Grenze
+Geprüft wurde nur die Konfigurationsdatei und ihre Umsetzung in netplan-Text. Ob eine VM die Adresse wirklich annimmt, hängt von
+Netzwerkdienst, Schnittstellenname (hier eth0 angenommen) und Datenquelle ab und wurde hier nicht getestet.

@@ -1,0 +1,33 @@
+
+## 1. Ein nachgebauter Wurzelbaum einer Vorlage (Übungsdaten, kein echtes Abbild)
+rootfs/etc/machine-id
+rootfs/etc/ssh/ssh_host_ecdsa_key
+rootfs/etc/ssh/ssh_host_ed25519_key
+rootfs/etc/ssh/ssh_host_rsa_key
+rootfs/root/.bash_history
+rootfs/var/lib/cloud/instances/alt/datei
+rootfs/var/log/syslog
+
+## 2. Verallgemeinern (Skript): Maschinenkennung leeren, Hostschlüssel, Protokolle, Verlauf und cloud-init-Zustand entfernen
+0 rootfs/etc/machine-id
+0 rootfs/var/log/syslog
+
+## 3. Abnahme der Verallgemeinerung (automatisch)
+ok   machine-id leer
+ok   keine Hostschlüssel
+ok   Protokolle leer
+ok   kein Befehlsverlauf
+ok   kein cloud-init-Zustand
+
+## 4. Versionspflege: neue Vorlage als neue Datei, Prüfsumme, nur die letzten zwei Versionen behalten
+entfernt: vorlage-v1.qcow2
+vorlage-v2.qcow2
+vorlage-v3.qcow2
+vorlage-v3.qcow2: OK
+
+## 5. Abschlussprojekt: Klon aus der neuesten Vorlage mit Seed-Medium und Abnahmeliste
+ok   Klon verweist auf die Vorlage v3
+ok   Prüfsumme der Vorlage stimmt
+ok   user-data gültig
+ok   Seed-Abbild trägt die Bezeichnung cidata
+ok   alte Version v1 entfernt

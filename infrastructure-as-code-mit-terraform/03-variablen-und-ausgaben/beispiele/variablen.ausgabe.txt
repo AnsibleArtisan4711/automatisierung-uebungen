@@ -1,0 +1,69 @@
+
+## 1. Variablen mit Typ und Vorgabe, lokaler Wert, Ausgabe
+variable "umgebung" {
+  type    = string
+  default = "test"
+}
+
+variable "kennwort" {
+  type      = string
+  sensitive = true
+}
+
+locals {
+  praefix = "app-${var.umgebung}"
+}
+
+resource "local_file" "konfig" {
+  filename = "/tmp/p22/ziel/${local.praefix}.conf"
+  content  = "umgebung=${var.umgebung}\nkennwort=${var.kennwort}\n"
+}
+
+output "datei" {
+  value = local_file.konfig.filename
+}
+
+output "geheim" {
+  value     = var.kennwort
+  sensitive = true
+}
+
+## 2. Pflichtvariable ohne Wert: Fehler
+$ tf plan
+Fehler: Variable "kennwort" hat keinen Wert (kein default, kein -var)
+
+## 3. Wert per -var: der sensible Inhalt wird im Plan verborgen
+$ tf -var kennwort=Uebung-123 plan
+# local_file.konfig wird erstellt
+  + filename = "/tmp/p22/ziel/app-test.conf"
+  + content = "(sensibel)"
+  + file_permission = "0644"
+Plan: 1 hinzufügen, 0 ändern, 0 ersetzen, 0 löschen.
+
+## 4. Anwenden und Ausgaben (sensible Ausgabe wird nicht gezeigt)
+$ tf -var kennwort=Uebung-123 apply
+# local_file.konfig wird erstellt
+  + filename = "/tmp/p22/ziel/app-test.conf"
+  + content = "(sensibel)"
+  + file_permission = "0644"
+Plan: 1 hinzufügen, 0 ändern, 0 ersetzen, 0 löschen.
+local_file.konfig: erstellt
+Apply abgeschlossen: 1 hinzugefügt, 0 geändert, 0 ersetzt, 0 gelöscht.
+$ tf -var kennwort=Uebung-123 output
+datei = "/tmp/p22/ziel/app-test.conf"
+geheim = "(sensibel)"
+
+## 5. Die Datei auf dem Ziel enthält den Wert trotzdem im Klartext
+umgebung=test
+kennwort=Uebung-123
+
+## 6. Anderer Wert der Umgebung: neuer Dateiname, also ersetzen
+$ tf -var kennwort=Uebung-123 -var umgebung=prod plan
+# local_file.konfig wird ersetzt
+  -/+ filename = "/tmp/p22/ziel/app-prod.conf" (vorher: "/tmp/p22/ziel/app-test.conf")
+  -/+ content = "(sensibel)" (vorher: "(sensibel)")
+Plan: 0 hinzufügen, 0 ändern, 1 ersetzen, 0 löschen.
+
+## 7. Falscher Typ: Zahl erwartet
+$ tf -var anzahl=viele plan
+Fehler: Variable "anzahl": "viele" ist keine Zahl

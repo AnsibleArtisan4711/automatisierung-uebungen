@@ -1,0 +1,44 @@
+
+## 1. Das Abschlussprojekt: Webserver-Konfiguration für Gruppe web (Vorlage, Handler, Prüfung)
+
+## 2. Test 1: YAML-Stil (yamllint) und Syntax
+yamllint: keine Meldungen
+$ ansible-playbook projekt.yml --syntax-check
+
+playbook: projekt.yml
+
+## 3. Test 2: Trockenlauf, dann echter Lauf, dann Idempotenz-Test (zweiter Lauf muss changed=0 melden)
+web01 : ok=3 changed=2 unreachable=0 failed=0 skipped=1 rescued=0 ignored=0 
+web02 : ok=3 changed=2 unreachable=0 failed=0 skipped=1 rescued=0 ignored=0 
+"Port 8080 ist in Ordnung"
+"Port 8080 ist in Ordnung"
+web01 : ok=4 changed=2 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+web02 : ok=4 changed=2 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+web01 : ok=3 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+web02 : ok=3 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+TEST BESTANDEN: idempotent
+
+## 4. Fehlersuche: absichtlicher Fehler (Port zu klein) und Ausgabe mit -e
+fatal: [web01]: FAILED!
+ "msg": "Port 80 ist nicht erlaubt"
+web01 : ok=2 changed=1 unreachable=0 failed=1 skipped=0 rescued=0 ignored=0 
+
+## 5. Fehlersuche: Variablen und Fakten ansehen (debug, setup)
+hostvars['web01'].ziel_wurzel: /tmp/p21/ziel
+ansible_os_family: Debian
+
+## 6. block / rescue / always: Fehler abfangen
+fatal: [web01]: FAILED! (wird abgefangen, "ignoriert")
+"Fehler abgefangen, es geht weiter"
+"läuft immer"
+web01 : ok=2 changed=0 unreachable=0 failed=0 skipped=0 rescued=1 ignored=0 
+
+## 7. Ab einer Aufgabe starten (--start-at-task)
+TASK [Port muss im erlaubten Bereich liegen]
+
+## 8. Abnahmeliste des Abschlussprojekts (automatisch)
+ok   web01 app.conf Rechte 640
+ok   web01 Inhalt
+ok   web02 app.conf Rechte 640
+ok   web02 Inhalt
+ok   db01 unberührt (nicht in Gruppe web)

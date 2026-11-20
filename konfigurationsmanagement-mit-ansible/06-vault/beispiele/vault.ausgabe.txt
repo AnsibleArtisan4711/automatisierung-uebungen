@@ -1,0 +1,35 @@
+
+## 1. Klartext-Variablendatei verschlüsseln
+$ ansible-vault encrypt group_vars/db.yml --vault-password-file /tmp/p21/vault.pass
+$ANSIBLE_VAULT;1.1;AES256
+Zeilen der Datei: 7; enthält das Kennwort im Klartext: 0
+
+## 2. Ansehen und Playbook-Lauf mit Kennwortdatei
+db_benutzer: appuser
+db_kennwort: Geheim-123
+TASK [Zugangsdatei schreiben (Kennwort nicht in der Ausgabe)]
+changed: [db01]
+db01 : ok=1 changed=1 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+Rechte und Inhalt auf dem Ziel: 600
+user=appuser
+password=Geheim-123
+
+## 3. Ohne Kennwort und mit falschem Kennwort
+Attempting to decrypt but no vault secrets found.
+Decryption failed (no vault secrets were found that could decrypt).
+
+## 4. Nur einen Wert verschlüsseln (encrypt_string) statt der ganzen Datei
+api_token: !vault |
+          $ANSIBLE_VAULT;1.1;AES256
+
+## 5. Kennwort wechseln (rekey) und Klartext wieder herstellen (decrypt)
+$ ansible-vault rekey group_vars/db.yml --vault-password-file /tmp/p21/vault.pass --new-vault-password-file /tmp/p21/neu.pass
+Rekey successful
+[ERROR]: Failed to view 'group_vars/db.yml': Decryption failed (no vault secrets
+$ ansible-vault decrypt group_vars/db.yml --vault-password-file /tmp/p21/neu.pass
+db_benutzer: appuser
+db_kennwort: Geheim-123
+
+## 6. Kennwortdatei aus der Versionsverwaltung ausschließen
+*.pass
+vault.pass

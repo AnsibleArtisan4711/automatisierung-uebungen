@@ -1,0 +1,35 @@
+
+## 1. Windows-Gruppe im Inventar: Verbindungsart winrm statt ssh
+ansible_connection: winrm
+ansible_port: 5986
+ansible_winrm_scheme: https
+ansible_winrm_transport: ntlm
+ansible_winrm_server_cert_validation: ignore   # nur im Labor mit selbstsigniertem Zertifikat
+ansible_user: Administrator
+ansible_password: "{{ vault_win_kennwort }}"
+ansible_winrm_operation_timeout_sec: 5
+ansible_winrm_read_timeout_sec: 8
+{'ansible_connection': 'winrm', 'ansible_host': '127.0.0.1', 'ansible_port': 5986, 'ansible_user': 'Administrator', 'ansible_winrm_operation_timeout_sec': 5, 'ansible_winrm_read_timeout_sec': 8, 'ansible_winrm_scheme': 'https', 'ansible_winrm_server_cert_validation': 'ignore', 'ansible_winrm_transport': 'ntlm'}
+
+## 2. Das Python-Paket pywinrm und die Windows-Sammlungen sind vorhanden (ansible.windows)
+pywinrm importierbar
+ansible.windows (Version vorhanden)
+
+## 3. Modul-Dokumentation lesen (offline): Parameter von ansible.windows.win_feature
+Parameter: include_management_tools, include_sub_features, name, source, state
+
+## 4. Playbook für Windows-Server: Syntaxprüfung (ohne Verbindung)
+$ ansible-playbook win.yml --syntax-check
+
+playbook: win.yml
+  Erreichbarkeit prüfen
+  Rolle installieren
+  Neu starten, wenn nötig
+  Verzeichnis anlegen
+  Dienst starten
+
+## 5. Fehlerbild: Ziel nicht erreichbar (kein WinRM-Dienst auf dem Port)
+win01 | UNREACHABLE!
+Hinweis im Fehlertext: Connection refused
+Hinweis im Fehlertext: ntlm: HTTPSConnectionPool
+Rückgabecode: 4

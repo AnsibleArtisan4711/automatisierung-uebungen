@@ -1,0 +1,56 @@
+
+## 1. Eine vollständige user-data-Datei
+#cloud-config
+hostname: web01
+timezone: Europe/Berlin
+ssh_pwauth: false
+users:
+  - name: admin
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIUebungsSchluesselNurFuerDieUebung admin@lab
+package_update: true
+packages:
+  - nginx
+  - curl
+write_files:
+  - path: /etc/motd
+    permissions: "0644"
+    content: |
+      Server web01 (Übung)
+runcmd:
+  - [ systemctl, enable, --now, nginx ]
+final_message: "web01 ist bereit"
+
+## 2. Schema prüfen
+$ cloud-init schema -c user-data
+Valid schema user-data
+
+## 3. Welche Schlüssel enthält die Datei? (Python liest das YAML)
+['final_message', 'hostname', 'package_update', 'packages', 'runcmd', 'ssh_pwauth', 'timezone', 'users', 'write_files']
+
+## 4. Typische Fehler: Dateirechte als Zahl, runcmd als Text, Benutzerliste als Text
+#cloud-config
+write_files:
+  - path: /etc/x
+    permissions: 644		# E1
+runcmd: ls		# E2
+users:
+  - name: admin		# E3,E4,E5
+    sudoo: ALL
+# Errors: -------------
+# E1: 644 is not of type 'string'
+# E2: 'ls' is not of type 'array'
+# E3: Additional properties are not allowed ('sudoo' was unexpected)
+# E4: {'name': 'admin', 'sudoo': 'ALL'} is not of type 'array'
+# E5: {'name': 'admin', 'sudoo': 'ALL'} is not of type 'string'
+Error: Invalid schema: user-data
+
+## 5. Hinweise zur Sicherheit (Fachwissen)
+- Keine Kennwörter und keine privaten Schlüssel in user-data: die Daten sind auf dem Zielsystem lesbar und können im Image oder
+  in Protokollen verbleiben.
+- Öffentliche Schlüssel (ssh_authorized_keys) sind unkritisch; der Schlüssel im Beispiel ist erfunden.
+- "ssh_pwauth: false" und "lock_passwd: true" verhindern Anmeldung per Kennwort.

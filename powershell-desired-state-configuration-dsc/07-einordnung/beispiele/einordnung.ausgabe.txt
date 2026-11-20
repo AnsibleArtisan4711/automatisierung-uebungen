@@ -1,0 +1,19 @@
+
+## 1. Ein Konfigurationsdokument im Stil von Microsoft DSC 3 (YAML), nur eingelesen, nicht ausgeführt
+Betriebssystem: Typ Microsoft/OSInfo, Eigenschaften: []
+Startwert: Typ Microsoft.Windows/Registry, Eigenschaften: ['keyPath', 'valueData', 'valueName']
+Hinweis: Typnamen stammen aus der Dokumentation (Suchauszüge); Aufbau des Dokuments und Eigenschaften sind nicht gegen die Dokumentation oder ein echtes dsc geprüft.
+
+## 2. Dasselbe Prinzip im Modell von Modul 2 (JSON/YAML statt MOF/PowerShell)
+Knoten: web01 | Ressourcen: ['Service', 'File', 'Setting']
+
+## 3. Vergleich der Ansätze (Fachwissen, nicht geprüft)
+DSC 1.1 (Windows PowerShell): deklarativ, Windows-Server, Konfiguration wird zu MOF-Dateien kompiliert, LCM auf jedem Knoten, Push oder Pull.
+Ansible:                     deklarativ in Playbooks, agentenlos (SSH/WinRM), Ablauf vom Steuerknoten aus; keine dauerhafte Prüfung auf dem Ziel.
+Gruppenrichtlinien (GPO):    Einstellungen für Domänenmitglieder aus dem Verzeichnisdienst; gut für Benutzer- und Rechnereinstellungen, nicht für beliebige Software.
+Microsoft DSC 3:            eigenständiges Programm, plattformübergreifend, JSON/YAML, kein LCM (nach Microsoft Learn, 20.11.2026).
+Auswahl hängt von Umfeld, Betriebsmodell und vorhandenen Werkzeugen ab; eine Empfehlung wird hier nicht ausgesprochen.
+
+## 4. Quellenlage
+Gelesen wurden am 20.11.2026 nur Suchauszüge von Microsoft Learn (Übersichtsseiten zu DSC, LCM-Einstellungen, Installation von DSC 3). Die
+Seiten selbst wurden nicht vollständig gelesen; Versionsnummern und Unterstützungszeiträume sind nicht bestätigt.

@@ -1,0 +1,24 @@
+
+## 1. Sysprep (Windows) - nur Beschreibung, nicht ausgeführt
+Sysprep verallgemeinert eine Windows-Installation (entfernt u. a. die Computer-SID-Bindung und Maschinenspezifisches), damit sie als
+Vorlage dienen kann. Aufruf (Beispiel, nicht geprüft): sysprep /generalize /oobe /shutdown /unattend:unattend.xml
+Die Antwortdatei unattend.xml steuert die Einrichtung beim ersten Start. Menüs, Optionen und Einschränkungen: nicht geprüft.
+
+## 2. Eine Antwortdatei als XML: Wohlgeformtheit prüfen (echt, xmllint)
+wohlgeformt: unattend.xml
+
+## 3. Fehlerfall: Element nicht geschlossen
+kaputt.xml:6: parser error : Opening and ending tag mismatch: ComputerName line 5 and component
+Hinweis: xmllint prüft nur die Wohlgeformtheit, nicht die Gültigkeit für Windows.
+
+## 4. Packer-Datei (HCL): Aufbau lesen (echt, HCL-Parser; Packer selbst nicht ausgeführt)
+Blöcke: ['build', 'source']
+Quelle: ['"qemu"'] -> ['disk_size', 'format', 'iso_checksum', 'iso_url']
+build enthält: ['provisioner', 'sources']
+
+## 5. Syntaxfehler in der Packer-Datei
+Syntaxfehler (HCL-Parser: UnexpectedToken)
+
+## 6. Grundgedanke von Packer (Fachwissen, nicht ausgeführt)
+Packer baut Abbilder reproduzierbar aus einer Beschreibung: Quelle (ISO oder Basis-Abbild) -> Einrichtungsschritte (provisioner) ->
+Ergebnis (Abbild). Ob die Datei ein gültiges Packer-Programm ist, prüft erst Packer selbst (validate); der Parser hier prüft nur HCL-Syntax.

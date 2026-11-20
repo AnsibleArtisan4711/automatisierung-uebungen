@@ -1,0 +1,36 @@
+
+## 1. Eine kleine user-data-Datei (#cloud-config) und die Schemaprüfung
+#cloud-config
+hostname: web01
+packages:
+  - nginx
+$ cloud-init schema -c user-data
+Valid schema user-data
+
+## 2. Fehlerhafte Datei: Tippfehler und falscher Typ, mit Anmerkungen (--annotate)
+#cloud-config
+hostnam: web01		# E1
+packages: nginx		# E2
+# Errors: -------------
+# E1: Additional properties are not allowed ('hostnam' was unexpected)
+# E2: 'nginx' is not of type 'array'
+Error: Invalid schema: user-data
+
+## 3. Ohne die erste Zeile wird die Datei nicht als Konfiguration erkannt
+Invalid user-data ohne-kopf.yaml
+Error: Cloud config schema errors: format-l1.c1: Unrecognized user-data header in ohne-kopf.yaml: "hostname: web01".
+
+## 4. Mehrteilige Daten (MIME): Konfiguration und Skript zusammen
+Content-Type: multipart/mixed; boundary="<ZUFALL>"
+Content-Type: text/cloud-config; charset="utf-8"
+Content-Type: text/x-shellscript; charset="utf-8"
+
+## 5. Vorlagen mit Jinja ('## template: jinja') und Instanzdaten
+$ cloud-init devel render -i instanz.json jinja.yaml
+#cloud-config
+hostname: web-lab
+
+## 6. Ablauf in Stufen (Fachwissen, hier nicht ausgeführt)
+cloud-init läuft beim Start in Stufen (u. a. früh vor dem Netz, nach dem Netz, Konfiguration, Abschluss). Welche Module
+laufen, steht in /etc/cloud/cloud.cfg; "pro Instanz" läuft ein Modul nur beim ersten Start einer neuen instance-id.
+Dieses Verhalten wurde hier nicht in einer VM geprüft.
