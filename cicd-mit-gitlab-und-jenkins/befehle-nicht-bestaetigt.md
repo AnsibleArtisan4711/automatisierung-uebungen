@@ -13,3 +13,5 @@ Prüfliste für den ersten Durchlauf in den Hyper-V-VMs: Befund und Datum eintra
 | 06 | `python3 -m unittest`, `bash -n`, Qualitätstor | L | auf `ci01` wiederholen |
 | 07 | `ln -sfn`, `mv -T`, Rollback mit Gesundheitsprüfung | L | auf `ci01` wiederholen |
 | 08 | Verlauf als CSV, Kennzahlen mit Python, Läufer als Modell | Modell: L | mit echter Pipeline wiederholen |
+
+**Nachtrag 18.12.2026:** Im Container erneut ausgeführt: alle acht Skripte samt `runner.py` und `jenkinsfile_lint.py`; die Ausgaben sind mit den gespeicherten identisch. Nicht ausgeführt: GitLab, GitLab Runner, Jenkins, Groovy-Syntax und Plugins, `image`, `rules` und `only/except` in `.gitlab-ci.yml`.
