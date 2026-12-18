@@ -13,3 +13,5 @@ Prüfliste für den ersten Durchlauf in den Hyper-V-VMs: Befund und Datum eintra
 | 06 | `dscsim.py test`, `refresh` in drei Modi | Modell nach Fachwissen | Modi im echten LCM prüfen |
 | 07 | PyYAML (DSC-3-Dokument einlesen) | YAML echt eingelesen; `dsc` **nicht ausgeführt** | vollständige Seiten lesen und `dsc` im Labor ausprobieren |
 | 08 | `dscsim.py` (Pull, AutoCorrect, eigene Ressource), Abnahmeliste in Bash | Modell | Abschlussprojekt im Labor mit echten Ressourcen wiederholen |
+
+**Nachtrag 18.12.2026:** die Ausgabe entsprach `beispiele/` ohne Abweichung; es ist ein Python-Lernmodell (`dscsim.py`), das Konfiguration, Kompilieren, Ressourcen, LCM, Push/Pull und Drift abbildet Nicht ausgeführt: PowerShell, DSC, Windows Server, Pull-Server, PowerShell-Beispiele (nur Text, ohne Syntaxprüfung), Schreib- und Planungsaufgaben.  Es wurde keine externe Quelle gelesen.
