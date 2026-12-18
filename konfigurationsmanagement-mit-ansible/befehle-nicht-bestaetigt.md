@@ -13,3 +13,5 @@ Prüfliste für den ersten Durchlauf in den Hyper-V-VMs: Befund und Datum eintra
 | 06 | `ansible-vault` (`encrypt`, `view`, `rekey`, `decrypt`, `encrypt_string`) | echt ausgeführt | Vault-Kennwort im Passwortmanager ablegen |
 | 07 | `ansible-doc`, `--syntax-check` mit `ansible.windows`, `pywinrm` | Syntax und Fehlerbild echt; **kein Windows, keine WinRM-Verbindung** | WinRM auf `win01` einrichten und Playbook ausführen |
 | 08 | `yamllint`, `assert`, `block/rescue/always`, Abnahmeliste | echt ausgeführt; **`ansible-lint` nicht ausgeführt** (Installation scheiterte) | `ansible-lint` auf dem Übungsrechner nachinstallieren |
+
+**Nachtrag 18.12.2026:** Im Container erneut ausgeführt: alle acht Skripte (`ansible-core` 2.22.1, `yamllint`), Verbindungsart `local`. Nicht ausgeführt: SSH zu anderen Hosts, WinRM und Windows (Modul 07), Dienste (`systemd`) in Modul 04, `ansible-lint` (Modul 08), `pywinrm` in der frischen Umgebung.
