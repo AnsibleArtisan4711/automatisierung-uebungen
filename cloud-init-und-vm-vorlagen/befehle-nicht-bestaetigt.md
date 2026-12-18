@@ -13,3 +13,5 @@ Prüfliste für den ersten Durchlauf in den Hyper-V-VMs: Befund und Datum eintra
 | 06 | `qemu-img convert/info/compare` | echt ausgeführt; Hyper-V und Proxmox **nicht ausgeführt** | Abbilder im Zielsystem importieren und starten |
 | 07 | `xmllint`, python-hcl2 für Packer-HCL | XML- und HCL-Syntax echt; Sysprep, Windows, Packer **nicht ausgeführt** | Sysprep in Windows-VM und Packer-Build im Labor |
 | 08 | Dateioperationen auf nachgebautem Baum, `qemu-img`, `cloud-localds`, `sha256sum` | echt ausgeführt; **kein echtes Abbild** | Verallgemeinerung auf einem echten Abbild testen |
+
+**Nachtrag 18.12.2026:** Alle acht Skripte wurden im Cloud-Container (Ubuntu 24.04) erneut ausgeführt; die Ausgaben entsprachen `beispiele/` ohne Abweichung. Im frischen Container mussten `cloud-init` (26.2 aus den Ubuntu-Paketen), `cloud-image-utils`, `genisoimage` und `python-hcl2` nachinstalliert werden. Nicht ausgeführt: Start einer VM, Hyper-V, Proxmox, Cloud, Sysprep, Packer, Planungs- und Schreibaufgaben. Es wurde keine externe Quelle gelesen.
